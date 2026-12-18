@@ -45,6 +45,12 @@ if is_mocked:
     client.chat = MockChat()
 
 MODEL = "qwen/qwen3.8-27b"
+ABSTAIN = "I cannot find this in the provided documents."
+
+
+def enforce_citations(answer: str, validation: dict) -> str:
+    """Never return an ungrounded answer: one uncited sentence turns the whole answer into an abstention."""
+    return answer if validation["passed"] else ABSTAIN
 
 # ── 1. Prompt builder ──────────────────────────────────────────────
 
@@ -56,7 +62,7 @@ def build_prompt(query: str, chunks: list[dict]) -> str:
     return f"""You are a precise document assistant. Answer the questions ONLY based on the sources provided below
 RULES:
 1. Every sentence in your answer MUST end with a citation like [SOURCE 1] or [SOURCE 2].
-2. If the answer is not in the sources, say exactly: "I cannot find this in the provided documents."
+2. If the answer is not in the sources, say exactly: "{ABSTAIN}"
 3. Do not add any information beyond what is in the sources.
 4. Be concise and direct.
 
@@ -141,8 +147,9 @@ def ask(query: str, top_k: int = 10, top_n: int = 5, model: str = None, temperat
     answer = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
     
     # parse + validate citations
-    citations = parse_citations(answer, chunks)
     validation = validate_citations(answer, chunks)
+    answer = enforce_citations(answer, validation)
+    citations = parse_citations(answer, chunks)
     
     return {
         "query":      query,

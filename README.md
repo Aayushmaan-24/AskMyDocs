@@ -19,6 +19,8 @@ It runs on modest hardware: embeddings, vector DB, BM25 and reranker are all loc
 *   **Observability:** per-step latency, token counts and estimated cost per request, stored in SQLite and shown in a Streamlit dashboard.
 *   **Multiple formats:** PDF, DOCX, TXT and Markdown, with upload and re-indexing from the UI.
 *   **Persistent local storage:** Qdrant in local mode, no server needed.
+*   **Serverless ingestion on AWS:** uploads to S3 trigger a container Lambda that parses, chunks (LangChain) and embeds each document. It was run on 1,000 papers for about ₹2; see [Scale run](#scale-run-1000-documents-december-2026) and [docs/AWS_DEPLOY.md](docs/AWS_DEPLOY.md).
+*   **Citation enforcement at output:** an answer with any uncited sentence is replaced by the abstention message.
 
 ---
 
@@ -30,6 +32,7 @@ It runs on modest hardware: embeddings, vector DB, BM25 and reranker are all loc
 - [Installation](#-installation)
 - [Configuration](#-configuration)
 - [Usage](#-usage)
+- [Serverless ingestion (AWS)](#️-serverless-ingestion-aws)
 - [Evaluation](#-evaluation)
 - [Observability](#-observability)
 - [Design Decisions](#-design-decisions)
@@ -119,18 +122,14 @@ sequenceDiagram
 │   ├── metrics.py                # p50/p95, cost totals, citation-rate drift
 │   └── dashboard.py              # Streamlit observability dashboard
 ├── tests/
-│   ├── golden/                   # golden set v2.1 (3 JSON files) + CHANGELOG.md
-│   ├── eval_v2.py                # retrieval ablation, abstention, cross-model judge
-│   ├── retrieval_metrics.py      # hit@k, MRR, evidence matching
-│   ├── validate_golden.py        # checks every evidence quote against the index
-│   ├── suggest_quotes.py         # diagnoses quotes that match no chunk
-│   ├── analyze_v2.py             # error analysis over eval records
-│   ├── baseline_v2_*.json        # frozen v2.0 results (before label corrections)
-│   ├── v21_*.json                # v2.1 results reported below
-│   ├── test_regression.py        # pytest regression checks on traced queries
-│   └── eval_ragas.py             # v1 evaluation (superseded, kept for history)
-├── data/                         # pdfs/, chunks/, qdrant/, traces.db (git-ignored)
-├── .github/workflows/            # CI workflows (see CI/CD)
+│   └── test_ingestion_lambda.py  # chunk overlap, PDF text cleanup, citation enforcement, Lambda chunk builder
+├── ingest_lambda/                # AWS Lambda: handler, Dockerfile, image requirements
+├── scripts/fetch_arxiv.py        # downloads the 1,000-paper arXiv corpus
+├── template.yaml                 # AWS SAM stack: S3 bucket + ingestion Lambda
+├── docs/AWS_DEPLOY.md            # step-by-step deploy, cost and teardown guide
+├── screenshots/                  # evidence from the AWS run (account number blurred)
+├── data/                         # corpus/, chunks/, qdrant/, traces.db (git-ignored)
+├── .github/workflows/ci.yml      # unit tests, SAM template lint, Lambda image build + offline run
 └── requirements.txt
 ```
 
@@ -176,7 +175,7 @@ The first run downloads about 130 MB (embedder) and 90 MB (reranker). Everything
 | Parameter | Default | Location | Description |
 | :--- | :--- | :--- | :--- |
 | Chunk size | `512` chars | `ingestion.py` | Target length for text chunks |
-| Chunk overlap | `64` | `ingestion.py` | Used by the fixed splitter only; the recursive splitter accepts it but does not apply it (see Known Limitations) |
+| Chunk overlap | `64` | `ingestion.py` | Characters shared by consecutive chunks (fixed and recursive splitters) |
 | Embedding model | `bge-small-en-v1.5` | `indexing.py` | Local vectorization |
 | Reranker | `ms-marco-MiniLM-L-6-v2` | `retrieval.py` | Cross-encoder |
 | `top_k` | `10` | `ask()` argument | Candidates retrieved from each index |
@@ -211,9 +210,47 @@ Add more documents any time: drop them in `data/pdfs/` and re-run the two comman
 
 ---
 
+## ☁️ Serverless ingestion (AWS)
+
+```bash
+sam build && sam deploy --guided                          # S3 bucket + ingestion Lambda
+aws s3 sync data/corpus s3://<bucket>/raw/                # each upload triggers the Lambda
+ASKMYDOCS_BUCKET=<bucket> PYTHONPATH=. python -m src.s3_sync   # pull chunks + embeddings, build local indexes
+```
+
+Full step-by-step guide, including installs, credentials, a 1,000-document corpus and teardown: [docs/AWS_DEPLOY.md](docs/AWS_DEPLOY.md).
+
+### Scale run: 1,000 documents (December 2026)
+
+1,000 recent arXiv cs.CL papers (1.6 GB of PDFs, fetched with `scripts/fetch_arxiv.py`) were uploaded to S3 and ingested by the Lambda, then pulled to a laptop and indexed. The stack was then torn down. Evidence is in [`screenshots/`](screenshots/) (account number blurred).
+
+| Measured | Result |
+| :--- | :--- |
+| Documents ingested | **1,000 / 1,000** |
+| Unique chunks indexed | **195,917** (1.7 GB of chunk + embedding JSON in S3) |
+| Lambda | arm64 container, 2 GB, 10 concurrent (account limit); typically 30–35 s per paper, slowest 298 s |
+| Lambda compute used | ~81,000 GB-s, about 20% of Lambda's monthly always-free allowance |
+| AWS cost | about ₹2 (≈ $0.02): S3 requests and storage plus ECR image storage, estimated from AWS's published ap-south-1 prices |
+| Local sync + indexing | 11.5 min, 2.5 GB peak RAM; Qdrant 896 MB, BM25 302 MB |
+| Query latency on 196k chunks | ~34 s for the first query (model and index load), ~8 s after that, including Groq |
+
+**What broke and how it was fixed.** The first pass processed 530 of 1,000 papers. Lambda logs showed 462 out-of-memory kills, 6 `UnicodeEncodeError`s and 3 timeouts:
+
+*   **Out of memory:** fastembed's default batch of 256 chunks needs more than 2 GB for attention on long inputs, so most papers with over ~100 chunks failed, small PDFs included. A batch of 32 (`src/indexing.py`) holds even the largest 44 MB paper under 0.8 GB.
+*   **Encoding:** pypdf emits split surrogate pairs for math symbols; they are now joined or replaced (`src/ingestion.py`, with a regression test).
+*   **Slow PDFs:** image-heavy papers spend minutes in pypdf, so the timeout went from 180 s to 300 s.
+
+The 470 failed papers were re-triggered with in-place S3 copies, and the retry finished with **0 errors**.
+
+**Cost guard.** The function never retries automatically, and the timeout is sized so that even if every document hung, Lambda would stay inside its always-free allowance.
+
+---
+
 ## 📊 Evaluation
 
-The golden set (v2.1) has **40 questions over 5 documents**: two research papers, a privacy policy, an IP-camera manual, and a 30-page excerpt of Amazon's 2025 annual report. The mix is 15 factual, 10 multi-hop, 5 numeric and 10 unanswerable (6 near-miss, where the topic is in the documents but the fact is not, and 4 out-of-domain).
+> **Status:** the numbers below come from an earlier evaluation on a 5-document corpus. Its scripts, golden set and documents are **not in this repository**, and it was measured before chunking switched to LangChain with real overlap, so it cannot be reproduced from this repo as it stands. A new evaluation over the 1,000-paper corpus is on the roadmap.
+
+The golden set (v2.1) had **40 questions over 5 documents**: two research papers, a privacy policy, an IP-camera manual, and a 30-page excerpt of Amazon's 2025 annual report. The mix is 15 factual, 10 multi-hop, 5 numeric and 10 unanswerable (6 near-miss, where the topic is in the documents but the fact is not, and 4 out-of-domain).
 
 Every answerable question carries evidence quotes that are machine-validated against the indexed chunks, so **retrieval is scored deterministically** (hit@k, MRR). An LLM judge is used only for answer quality, and it is a different model family from the generator.
 
@@ -252,36 +289,9 @@ By question type (hybrid + rerank, hit@5): factual 15/15, numeric 5/5, multi-hop
 *   **Small n.** One question is worth 3.3 points. Of the retriever comparisons, only hybrid + rerank vs vector-only (6 wins, 0 losses, exact sign test p = 0.03) is statistically solid. The edges over BM25 (3 wins, 1 loss) and RRF (2 wins, 0 losses) are not.
 *   **Noise.** Judge correctness on one question moved by 0.5 between two identical runs; treat differences of about ±0.02 as noise.
 *   **Authorship.** The golden set was written for this project, not taken from a public benchmark. Questions, reference answers and evidence quotes were drafted with LLM assistance from the extracted document text, and every evidence quote is validated against the index.
-*   **One audited correction.** After the first full run, four labels were corrected (two over-specified reference answers, two evidence labels that were too narrow). The four genuine failures were left unchanged. See `tests/golden/CHANGELOG.md`; the unmodified v2.0 results are in `tests/baseline_v2_*.json`.
+*   **One audited correction.** After the first full run, four labels were corrected (two over-specified reference answers, two evidence labels that were too narrow). The four genuine failures were left unchanged.
 *   **Format vs correctness.** "Citation rate" is a format check (each sentence has a `[SOURCE n]` tag), not proof that the cited chunk supports the sentence. Support is measured separately by the judge's faithfulness score.
-*   **Superseded v1.** The first evaluation (10 easy questions about a single document, scores near 0.96) is kept in `tests/eval_ragas.py` for history. Its source document is no longer available, so it cannot be re-run.
-
-### Reproducing the evaluation
-
-Place these files in `data/pdfs/` with exactly these names (evidence quotes are matched against pypdf's text of each file, and `validate_golden` flags any mismatch):
-
-| File | Source |
-| :--- | :--- |
-| `attention_is_all_you_need.pdf` | arXiv 1706.03762 |
-| `lora.pdf` | arXiv 2106.09685 |
-| `nism_privacy_policy.pdf` | NISM privacy policy (2024) |
-| `ip_camera_manual.pdf` | Speco Technologies IP Camera User Manual |
-| `amazon_annual_report_excerpt.pdf` | PDF pages 30-59 of Amazon's 2025 Annual Report |
-
-```bash
-curl -L -o data/pdfs/attention_is_all_you_need.pdf https://arxiv.org/pdf/1706.03762
-curl -L -o data/pdfs/lora.pdf https://arxiv.org/pdf/2106.09685
-```
-
-All five files are also committed in `eval_corpus/` (used by CI). They are third-party documents, included unmodified except the Amazon excerpt, and remain subject to their publishers' terms. Then:
-
-```bash
-python -m src.ingestion && python -m src.indexing
-PYTHONPATH=. python -m tests.validate_golden              # every evidence quote must match a chunk
-PYTHONPATH=. python -m tests.eval_v2 --smoke              # 8 questions, about 3 minutes
-PYTHONPATH=. python -m tests.eval_v2                      # full 40, about 12 minutes on CPU
-PYTHONPATH=. python -m tests.analyze_v2 tests/v21_records.json
-```
+*   **Superseded v1.** The first evaluation (10 easy questions about a single document, scores near 0.96) has been removed: its source document is no longer available, so it could not be re-run.
 
 ---
 
@@ -293,7 +303,6 @@ PYTHONPATH=. python -m tests.analyze_v2 tests/v21_records.json
 python3 -c "from src.observability import traced_ask; print(traced_ask('Your question here')['trace'])"
 PYTHONPATH=. python -m src.metrics
 PYTHONPATH=. streamlit run src/dashboard.py --server.port 8502
-PYTHONPATH=. pytest tests/test_regression.py -v
 ```
 
 Two caveats:
@@ -310,14 +319,18 @@ Two caveats:
 *   **Cross-encoder rerank.** It reads query and chunk together, which is more precise than comparing independent embeddings, but too slow to run over a whole corpus. It reranks about 20 candidates.
 *   **Chunking.** On the five-document corpus, fixed-size gave 659 chunks (average 466 chars), recursive 618 (439) and sentence-based 529 (618). Recursive is the default. The choice was made on chunk shape and was not ablated against retrieval metrics.
 *   **Local retrieval stack, hosted generator.** Everything except generation runs locally, so indexing costs nothing and works offline. Generation uses Groq for speed.
-*   **Custom judge instead of RAGAS.** The RAGAS versions available at the time conflicted with the pinned LangChain stack and failed on import, so the judge is a short custom implementation with all prompts visible in `tests/eval_v2.py`. Retrieval and abstention are scored without any LLM; the judge only grades answer correctness and faithfulness.
+*   **Custom judge instead of RAGAS.** The RAGAS versions available at the time conflicted with the pinned LangChain stack and failed on import, so the judge was a short custom implementation. Retrieval and abstention are scored without any LLM; the judge only grades answer correctness and faithfulness.
 
 ---
 
 ## ⚠️ Known Limitations
 
 *   Multi-hop retrieval is the weak spot (6/10 at hit@5).
-*   The recursive splitter does not apply its `overlap` argument, so facts that straddle a chunk boundary can be split.
+*   Retrieval runs locally on embedded Qdrant, which warns above 20,000 points; at 196k chunks a query takes ~8 s, mostly because `retrieval.py` reopens the Qdrant store on every query. Caching the client, or moving to Qdrant server or Cloud, is the fix.
+*   Only ingestion is serverless; querying (Streamlit, Qdrant, BM25, reranker) runs on the user's machine.
+*   The largest image-heavy PDFs take close to the Lambda's 300 s timeout in pypdf.
+*   `scripts/fetch_arxiv.py` downloads the newest cs.CL papers, so a later run fetches a different corpus.
+*   The recursive splitter now uses LangChain with real overlap, so chunks differ from the ones the v2.1 numbers above were measured on; re-run the evaluation before quoting them.
 *   Text extraction is lossy: pypdf drops some ligatures (`fine-tuned` can become `ne tuned`), splits hyphenated words and fuses math symbols.
 *   The generator is a reasoning model sampled at temperature 0.1, so answers vary slightly between runs.
 *   Single user and local use only: no authentication or multi-tenancy, and it has been exercised on hundreds of chunks, not millions.
@@ -326,7 +339,13 @@ Two caveats:
 
 ## 🔁 CI/CD
 
-Two GitHub Actions workflows are present (`eval.yml`, `observability.yml`). Both were written against the original single-document corpus and are being migrated to golden v2.1, so treat them as not representative of the current evaluation until that lands. The plan is a retrieval-only gate on hit@5 and MRR (deterministic, no API key, no LLM noise) plus a small end-to-end abstention check.
+`.github/workflows/ci.yml` runs on every push and pull request, with no secrets, AWS account or documents needed:
+
+*   **Unit tests:** chunk overlap, PDF text cleanup, citation enforcement and the Lambda chunk builder (`pytest tests/`).
+*   **Template lint:** `cfn-lint template.yaml`.
+*   **Lambda image:** builds the arm64 image and chunks and embeds a file on a read-only disk with no network, the way Lambda runs it.
+
+Deployment is manual (`docs/AWS_DEPLOY.md`). A retrieval-quality gate (hit@5 and MRR on a fixed question set) is on the roadmap.
 
 ---
 
@@ -337,8 +356,12 @@ Two GitHub Actions workflows are present (`eval.yml`, `observability.yml`). Both
 - [x] Citation enforcement and validation
 - [x] Per-request tracing and metrics dashboard
 - [x] Golden set v2.1 with hit@k / MRR ablation and cross-model judge
-- [ ] Migrate CI to golden v2.1 (retrieval-only gate)
-- [ ] Experiments against the frozen baseline, one variable at a time: larger `top_n`, query decomposition for multi-hop questions, PyMuPDF extraction with real chunk overlap, a stronger dense retriever
+- [x] Serverless ingestion on AWS (S3 → container Lambda), run on 1,000 documents
+- [x] CI: unit tests, SAM template lint, Lambda image build
+- [ ] New evaluation over the 1,000-paper corpus
+- [ ] Cache the Qdrant client (or use Qdrant server) to cut query latency at 196k chunks
+- [ ] Retrieval-quality gate in CI (hit@5 / MRR on a fixed question set)
+- [ ] Experiments against the frozen baseline, one variable at a time: larger `top_n`, query decomposition for multi-hop questions, PyMuPDF extraction (faster than pypdf on image-heavy PDFs), a stronger dense retriever
 - [ ] Flag cold-start requests separately in observability metrics
 - [ ] Docker support
 - [ ] REST API

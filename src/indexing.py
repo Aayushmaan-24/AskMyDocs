@@ -37,7 +37,7 @@ def get_embedder() -> TextEmbedding:
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
     embedder = get_embedder()
-    vectors = list(embedder.embed(texts))
+    vectors = list(embedder.embed(texts, batch_size=32))  # 256 (default) OOMs a 2 GB Lambda on long papers
     return [v.tolist() for v in vectors]
 
 # ── 2. Qdrant vector index ─────────────────────────────────────────
@@ -62,26 +62,25 @@ def build_vector_index(chunks: list[dict]) -> QdrantClient:
         console.print("[yellow]No chunks to index into Qdrant.[/yellow]")
         return client
 
-    texts = [c["text"] for c in chunks]
-    console.print(f"[cyan]Embedding {len(texts)} chunks...[/cyan]")
-    vectors = embed_texts(texts)
-    
-    points = [
-        PointStruct(
-            id = i,
-            vector = vectors[i],
-            payload={
-                "text": chunks[i]['text'],
-                "source": chunks[i]['source'],
-                "page": chunks[i]['page'],
-                "chunk_id": chunks[i]['chunk_id'],
-            },
-        )
-        for i in track(range(len(chunks)), description="Indexing into Qdrant...")
-    ]
-    
-    client.upsert(collection_name = COLLECTION_NAME, points = points)
-    console.print(f"[green]✓ Qdrant: {len(points)} vectors indexed[/green]")
+    # chunks synced from S3 already carry the Lambda's embeddings; local ones get embedded here
+    if all("embedding" in c for c in chunks):
+        vectors = [c["embedding"] for c in chunks]
+    else:
+        console.print(f"[cyan]Embedding {len(chunks)} chunks...[/cyan]")
+        vectors = embed_texts([c["text"] for c in chunks])
+
+    batch = 1000  # bounded memory for large (1,000+ document) corpora
+    for start in track(range(0, len(chunks), batch), description="Indexing into Qdrant..."):
+        client.upsert(collection_name=COLLECTION_NAME, points=[
+            PointStruct(
+                id=i,
+                vector=[float(x) for x in vectors[i]],
+                payload={k: chunks[i][k] for k in ("text", "source", "page", "chunk_id")},
+            )
+            for i in range(start, min(start + batch, len(chunks)))
+        ])
+
+    console.print(f"[green]✓ Qdrant: {len(chunks)} vectors indexed[/green]")
     return client
 
 # ── 3. BM25 index ─────────────────────────────────────────────────

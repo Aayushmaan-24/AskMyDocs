@@ -1,0 +1,61 @@
+name: CI
+
+# Needs no secrets, AWS account or documents: the Groq client falls back to a mock without GROQ_API_KEY,
+# and nothing is deployed. Deployment is manual (see docs/AWS_DEPLOY.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies (CPU-only PyTorch, skips ~2 GB of CUDA wheels)
+        run: |
+          pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Chunker overlap, PDF text cleanup, citation enforcement, Lambda chunk builder
+        run: PYTHONPATH=. pytest tests/ -v
+
+  template:
+    name: SAM template lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cfn-lint
+      - run: cfn-lint template.yaml
+
+  lambda-image:
+    name: Lambda image builds and runs offline
+    runs-on: ubuntu-24.04-arm # the Lambda is arm64; native runner avoids slow emulation
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -f ingest_lambda/Dockerfile -t askmydocs-ingest .
+      - name: Chunk and embed a file on a read-only disk with no network, as Lambda runs it
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --network none -e AWS_DEFAULT_REGION=us-east-1 \
+            --entrypoint python askmydocs-ingest -c "
+          import pathlib
+          from handler import build_chunks
+          p = pathlib.Path('/tmp/t.txt')
+          p.write_text('AskMyDocs ingestion smoke test sentence. ' * 60)
+          chunks = build_chunks(str(p))
+          assert chunks and len(chunks[0]['embedding']) == 384, chunks
+          print(len(chunks), 'chunks OK')
+          "

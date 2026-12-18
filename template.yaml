@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: AskMyDocs serverless ingestion (S3 raw/ -> Lambda -> S3 processed/)
+
+Resources:
+  DocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub askmydocs-${AWS::AccountId}-${AWS::Region}
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      MemorySize: 2048
+      # Cost guard: no automatic retries, and a timeout sized so the worst case stays inside Lambda's 400k GB-s always-free
+      # (first run used 34k GB-s; retrying 470 docs x 300 s x 2 GB = 282k). Image-heavy PDFs need >180 s for pypdf.
+      # A failed doc is not retried automatically; re-trigger it in raw/ instead.
+      Timeout: 300
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Policies:
+        # bucket name as a string, not !Ref, to avoid the SAM bucket<->function circular dependency
+        - S3CrudPolicy:
+            BucketName: !Sub askmydocs-${AWS::AccountId}-${AWS::Region}
+      Events:
+        Upload:
+          Type: S3
+          Properties:
+            Bucket: !Ref DocsBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw/   # the function writes to processed/, so it never re-triggers itself
+    Metadata:
+      Dockerfile: ingest_lambda/Dockerfile
+      DockerContext: .
+      DockerTag: latest
+
+Outputs:
+  BucketName:
+    Value: !Ref DocsBucket
+  FunctionName:
+    Value: !Ref IngestFunction

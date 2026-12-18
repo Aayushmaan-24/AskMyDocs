@@ -151,7 +151,7 @@ def traced_ask(query: str, top_k: int = 10, top_n : int = 5) -> dict:
     """
     
     from src.retrieval import retrieve_bm25, retrieve_vector, reciprocal_rank_fusion, rerank
-    from src.pipeline import build_prompt, parse_citations, validate_citations
+    from src.pipeline import build_prompt, parse_citations, validate_citations, enforce_citations
     from src.indexing import embed_texts, COLLECTION_NAME, load_vector_client
     import os
     from groq import Groq
@@ -207,8 +207,9 @@ def traced_ask(query: str, top_k: int = 10, top_n : int = 5) -> dict:
         
         # citation validations
         step = trace.add_step("citation_validation")
-        citations = parse_citations(answer, chunks)
         validations = validate_citations(answer, chunks)
+        answer = enforce_citations(answer, validations)
+        citations = parse_citations(answer, chunks)
         step.finish(
             citation_rate = validations["citation_rate"],
             uncited = len(validations.get("uncited_sentences", []))

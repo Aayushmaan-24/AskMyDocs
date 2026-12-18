@@ -1,0 +1,8 @@
+.venv
+.git
+data
+export
+eval_corpus
+tests
+.env
+**/__pycache__

@@ -15,6 +15,7 @@ import docx
 from rich.console import Console
 from rich.progress import track
 import re
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 console = Console()
 
@@ -28,7 +29,8 @@ def load_pdf(pdf_path: str) -> list[dict]:
     pages = []
     for i, page in enumerate(reader.pages):
         text = page.extract_text() or ""
-        text = text.strip()
+        # pypdf can emit split surrogate pairs (math symbols); join valid pairs, replace lone halves
+        text = text.encode("utf-16", "surrogatepass").decode("utf-16", "replace").strip()
         if text:
             pages.append({
                 "page": i + 1,
@@ -119,6 +121,15 @@ def load_md(md_path: str) -> list[dict]:
     return load_txt(md_path)
 
 
+LOADERS = {".pdf": load_pdf, ".docx": load_docx, ".txt": load_txt, ".text": load_txt, ".md": load_md}
+
+
+def load_document(path: str) -> list[dict] | None:
+    """Load any supported file into page dicts; None if the extension is unsupported."""
+    loader = LOADERS.get(Path(path).suffix.lower())
+    return loader(path) if loader else None
+
+
 # ── 2. Chunking strategies ─────────────────────────────────────────
 
 def chunk_fixed(pages: list[dict], size: int = 512, overlap: int = 64) -> list[dict]:
@@ -143,36 +154,13 @@ def chunk_fixed(pages: list[dict], size: int = 512, overlap: int = 64) -> list[d
 
 
 def chunk_recursive(pages: list[dict], target_size: int = 512, overlap: int = 64) -> list[dict]:
-    """Recursive splitting: paragraph → sentence → word fallback."""
-    separators = ["\n\n", "\n", ". ", " "]
+    """Recursive splitting (paragraph → line → sentence → word) via LangChain, with real overlap."""
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=target_size, chunk_overlap=overlap, separators=["\n\n", "\n", ". ", " "]
+    )
     chunks = []
-    
-    def split_text(text: str, sep_idx: int = 0) -> list[str]:
-        if len(text) <= target_size or sep_idx >= len(separators):
-            return [text]
-        sep = separators[sep_idx]
-        parts = text.split(sep)
-        result = []
-        current = ""
-        for part in parts:
-            candidate = current + sep + part if current else part
-            if len(candidate) <= target_size:
-                current = candidate
-            else:
-                if current:
-                    result.append(current)
-                if len(part) > target_size:
-                    result.extend(split_text(part, sep_idx + 1))
-                    current = ""
-                else:
-                    current = part
-        if current:
-            result.append(current)
-        return result
-    
     for page in pages:
-        parts = split_text(page["text"])
-        for part in parts:
+        for part in splitter.split_text(page["text"]):
             part = part.strip()
             if len(part) > 50:
                 chunks.append({
@@ -257,16 +245,8 @@ def ingest_documents(pdf_dir: str = "data/pdfs", strategy: ChunkStrategy = "recu
     
     all_pages = []
     for doc_file in track(doc_files, description="Loading Documents..."):
-        ext = doc_file.suffix.lower()
-        if ext == ".pdf":
-            pages = load_pdf(str(doc_file))
-        elif ext == ".docx":
-            pages = load_docx(str(doc_file))
-        elif ext in [".txt", ".text"]:
-            pages = load_txt(str(doc_file))
-        elif ext == ".md":
-            pages = load_md(str(doc_file))
-        else:
+        pages = load_document(str(doc_file))
+        if pages is None:
             console.print(f"[yellow]Skipping unsupported file extension: {doc_file.name}[/yellow]")
             continue
 

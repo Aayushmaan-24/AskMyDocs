@@ -5,6 +5,7 @@ bm25s==0.3.9
 rank-bm25==0.2.2
 sentence-transformers==5.6.0
 pypdf==6.14.2
+boto3==1.45.3            # S3 sync for the Lambda-built corpus
 
 # ── LLM + API ─────────────────────────────────────────────────────
 groq==0.37.1
