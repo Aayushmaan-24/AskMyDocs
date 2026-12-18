@@ -22,6 +22,7 @@ langchain-community==0.2.19
 langchain-groq==0.1.9
 langsmith==0.1.147
 datasets==5.0.0
+pyarrow==25.0.1          # 26+ needs numpy 2; langchain 0.2 needs numpy<2
 
 # ── UI ────────────────────────────────────────────────────────────
 streamlit==1.58.0
