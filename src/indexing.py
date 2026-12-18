@@ -44,7 +44,7 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
 def build_vector_index(chunks: list[dict]) -> QdrantClient:
     Path(QDRANT_PATH).mkdir(parents=True, exist_ok=True)
-    client = QdrantClient(path=QDRANT_PATH)
+    client = load_vector_client()  # shared client: local Qdrant locks its folder to one client
     
     # Drop + recreate for clean rebuild
     
@@ -113,8 +113,14 @@ def build_bm25_index(chunks: list[dict]) -> bm25s.BM25:
 
 # ── 4. Load helpers (used by retrieval.py) ────────────────────────
 
+_vector_client = None
+
 def load_vector_client() -> QdrantClient:
-    return QdrantClient(path=QDRANT_PATH)
+    # opening local Qdrant at ~196k points takes ~7 s, so open it once per process
+    global _vector_client
+    if _vector_client is None:
+        _vector_client = QdrantClient(path=QDRANT_PATH)
+    return _vector_client
 
 def load_bm25() -> tuple[bm25s.BM25, list[dict]]:
     with open(BM25_PATH, 'rb') as f:

@@ -1,0 +1,694 @@
+[
+  {
+    "id": "a00",
+    "type": "answerable",
+    "rank": {
+      "bm25": 2,
+      "vector": null,
+      "hybrid_rrf": null,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The performance gain is credited to the log-frequency geometry and the bispectral invariants, rather than from extracting pitch [SOURCE 1].",
+    "judge": {
+      "correctness": 0.5,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a01",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "GPT-6 sol reaches acceptance in every eligible run [SOURCE 1].",
+    "judge": {
+      "correctness": 0.5,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a02",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Semantic-name relabeling automatically sorts all nodes by decreasing degree and assigns, in order, Hub, Center, Bridge, Anchor, Core, Leaf, Edge, Tip, Outlier, Tail, then Node11\u2013Node15 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a03",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "SLM-r emphasizes phonetic dissimilarity by comparing an L2 sound to its closest counterpart in L1 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a04",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 2,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "GEMINI-2.5-PRO is described as the stronger of the two backbones used for drift construction [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a05",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Othello comes first on every measure with an average rank of 1.0 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a06",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The two Qwen3.5-4B checkpoints are used to test how CPT2 affects recovery after an error [SOURCE 1]. Both checkpoints underwent CPT1 and SFT, and one also underwent CPT2 before SFT [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a07",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 2,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "On the 1,225 utterances (26%) that contain one true entity, the list lowers WER by 7.4% relative [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a08",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 3,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Table 4 reports HyperLex results across three input encoders [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a09",
+    "type": "answerable",
+    "rank": {
+      "bm25": null,
+      "vector": 1,
+      "hybrid_rrf": 2,
+      "hybrid_rerank": 4
+    },
+    "answered": true,
+    "answer": "The experiment uses the Qwen2.5-3B-Instruct language model to measure dual-null condition violations [SOURCE 4].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a10",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 3,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The term for reducing a full name to its allowed form is called abstraction [SOURCE 1]. A redactor can let the full name through, reduce it to the allowed form, which we call abstraction, or withhold it [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a11",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 3,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Think-on-Graph 2.0 alternates steps over a knowledge graph with retrieval from the documents of the entities reached [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a12",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The large synthesis of studies reporting near-zero overall separation in mathematical achievement was published between 1990 and 2007 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a13",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The reasoning corpora that show a +26.6 gain are AceReason, Nemotron-Cascade, and Superior-Reasoning [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a14",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The names of the Spanish and Catalan bias benchmarks introduced for question answering are EsBBQ and CaBBQ [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a15",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "a16",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Proposition 6 guarantees that the merged memory is as good a summary of the shards\u2019 arrivals as a single memory is [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a17",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The system that upcycles transformers into position-free long-context hybrids is Gordian [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a18",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": null,
+      "hybrid_rrf": 3,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "SemField is based on ideas similar to TraitMark\u2019s, but it lacks its advanced seeding, scoring, and search mechanisms [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a19",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The baseline that adds the same second pass but gives it its own weights is depth upcycling [SOURCE 1]. This baseline is also described as giving the second pass its own copy of the block [SOURCE 2].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a20",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The voice codecs cited as examples of limited music quality over phone lines are G.711 and AMR [SOURCE 2].",
+    "judge": {
+      "correctness": 0.5,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a21",
+    "type": "answerable",
+    "rank": {
+      "bm25": 3,
+      "vector": null,
+      "hybrid_rrf": 5,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "ViLT scores the silhouette against the label, so it needs no reference [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a22",
+    "type": "answerable",
+    "rank": {
+      "bm25": 2,
+      "vector": null,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 3
+    },
+    "answered": true,
+    "answer": "The name of the grammatical tagging scheme introduced for Indian languages is Samanvaya [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a23",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": null,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "GPT 6.2 Sol remains at the 100.0% ceiling when allocating high reasoning effort [SOURCE 1].\nGPT 6.2 Sol is listed with a 100.0% score under the high reasoning effort condition [SOURCE 3].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a24",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 5,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Claude Sonnet 4.6\u2019s speech and pass4 runs are pending [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a25",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "CIV stands for counterfactual intervention value [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a26",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The oracle scores for the 2step BERT-CRF-GRU model are an accuracy of 80.46, a precision of 44.76, a recall of 46.38, and an F1 score of 45.55 [SOURCE 3]. These scores are reported when using the gold CONN, ARG1, and ARG2 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a27",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "A different-family judge finds 94.8% of the full reference-point pool medically correct and relevant [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a28",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The method that replaces the single running mean in each bucket with a fast/slow pair of contextual delta-rule state matrices is Bucket-Delta [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a29",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 4,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Global Forest combines both local branching and linear-chain reallocation across requests [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a30",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "539 target-response instances were selected from the 925 recordings in the test split [SOURCE 1]. These instances were used for multi-turn evaluation with Dialogue Quality (DQ) and Context Consistency (CC) [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a31",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The 64-row verifier and Hugging Face\u2019s single-token BF16 SDPA implementation selected the same next token at 99.53% of positions under greedy decoding on Qwen3-8B [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a32",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The framework is named ActionCap [SOURCE 1]. It leverages action logs from teleoperated robot video as free supervision for motion captioning [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a33",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The initial value of lambda_min is 10\u22122 [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a34",
+    "type": "answerable",
+    "rank": {
+      "bm25": 4,
+      "vector": null,
+      "hybrid_rrf": null,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "OLMo-2 is described as opening no band at all [SOURCE 1].\nIt has zero blocks above 3\u00d7 at every revision [SOURCE 1].\nThis occurs at both scales, out to 4T tokens [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a35",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 2,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "For Claude Opus 5.5, 896 of the 900 first-run 20-day answers under M, DM and SM are explicit choices [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a36",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": null,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "Speech-LLaMA uses CTC compression to shorten the input to a decoder-only language model [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a37",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 2,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The RevGym-Train dataset contains 960 selected problems [SOURCE 2]. For the main Ministral comparison, each model trains for one epoch over the 960 problems in RevGym-Train [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "a38",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": null,
+      "hybrid_rrf": 2,
+      "hybrid_rerank": 1
+    },
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "a39",
+    "type": "answerable",
+    "rank": {
+      "bm25": 1,
+      "vector": 1,
+      "hybrid_rrf": 1,
+      "hybrid_rerank": 1
+    },
+    "answered": true,
+    "answer": "The Open-Source Psychometrics character survey is used to collect ratings on bipolar adjective items for characters [SOURCE 1].",
+    "judge": {
+      "correctness": 1,
+      "faithful": 1
+    }
+  },
+  {
+    "id": "o0",
+    "type": "out_of_domain",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "o1",
+    "type": "out_of_domain",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "o2",
+    "type": "out_of_domain",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "o3",
+    "type": "out_of_domain",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "o4",
+    "type": "out_of_domain",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "n0",
+    "type": "near_miss",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "n1",
+    "type": "near_miss",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "n2",
+    "type": "near_miss",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "n3",
+    "type": "near_miss",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  },
+  {
+    "id": "n4",
+    "type": "near_miss",
+    "answered": false,
+    "answer": "I cannot find this in the provided documents."
+  }
+]

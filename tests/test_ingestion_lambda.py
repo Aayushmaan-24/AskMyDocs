@@ -48,3 +48,17 @@ def test_pdf_surrogates_are_cleaned(monkeypatch):
     text = ing.load_pdf("paper.pdf")[0]["text"]
     text.encode("utf-8")  # used to raise UnicodeEncodeError
     assert "\U0001d400" in text and "\ufffd" in text
+
+
+def test_vector_client_cached_and_rebuild_safe(tmp_path, monkeypatch):
+    from src import indexing
+    monkeypatch.setattr(indexing, "QDRANT_PATH", str(tmp_path / "qdrant"))
+    monkeypatch.setattr(indexing, "_vector_client", None)
+    chunk = lambda i: {"chunk_id": f"c{i}", "text": f"t{i}", "source": "a.pdf", "page": 1, "embedding": [0.1 * (i + 1)] * 384}
+    indexing.build_vector_index([chunk(0), chunk(1)])
+    client = indexing.load_vector_client()
+    assert indexing.load_vector_client() is client  # opened once, reused per query
+    # a rebuild in the same process must not hit local Qdrant's folder lock, and queries see the new data
+    indexing.build_vector_index([chunk(0)])
+    assert client.count(indexing.COLLECTION_NAME).count == 1
+    client.close()

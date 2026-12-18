@@ -3,7 +3,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Vector DB: Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-red)](https://qdrant.tech/)
 
-**AskMyDocs** answers questions about your own documents with **enforced citations**: every sentence in an answer cites a source chunk, or the system says *"I cannot find this in the provided documents."* It combines hybrid retrieval (BM25 + dense vectors), cross-encoder reranking, per-request tracing, and a 40-question golden-set evaluation that scores retrieval deterministically.
+**AskMyDocs** answers questions about your own documents with **enforced citations**: every sentence in an answer cites a source chunk, or the system says *"I cannot find this in the provided documents."* It combines hybrid retrieval (BM25 + dense vectors), cross-encoder reranking, per-request tracing, and a 50-question evaluation over 1,000 arXiv papers that scores retrieval deterministically.
 
 It runs on modest hardware: embeddings, vector DB, BM25 and reranker are all local and CPU-only (developed on an 8 GB Chromebook). Only generation calls an API (Groq).
 
@@ -121,8 +121,9 @@ sequenceDiagram
 │   ├── observability.py          # per-step tracing, cost estimate, SQLite storage
 │   ├── metrics.py                # p50/p95, cost totals, citation-rate drift
 │   └── dashboard.py              # Streamlit observability dashboard
+├── eval/                         # 50-question arXiv evaluation: script, questions, results, corpus IDs
 ├── tests/
-│   └── test_ingestion_lambda.py  # chunk overlap, PDF text cleanup, citation enforcement, Lambda chunk builder
+│   └── test_ingestion_lambda.py  # chunk overlap, PDF text cleanup, citation enforcement, Lambda chunk builder, Qdrant client reuse
 ├── ingest_lambda/                # AWS Lambda: handler, Dockerfile, image requirements
 ├── scripts/fetch_arxiv.py        # downloads the 1,000-paper arXiv corpus
 ├── template.yaml                 # AWS SAM stack: S3 bucket + ingestion Lambda
@@ -232,7 +233,7 @@ Full step-by-step guide, including installs, credentials, a 1,000-document corpu
 | Lambda compute used | ~81,000 GB-s, about 20% of Lambda's monthly always-free allowance |
 | AWS cost | about ₹2 (≈ $0.02): S3 requests and storage plus ECR image storage, estimated from AWS's published ap-south-1 prices |
 | Local sync + indexing | 11.5 min, 2.5 GB peak RAM; Qdrant 896 MB, BM25 302 MB |
-| Query latency on 196k chunks | ~34 s for the first query (model and index load), ~8 s after that, including Groq |
+| Query latency on 196k chunks | ~12 s for the first query in a process (model and index load), then 0.7–1.3 s including Groq (retrieval ~0.5 s) |
 
 **What broke and how it was fixed.** The first pass processed 530 of 1,000 papers. Lambda logs showed 462 out-of-memory kills, 6 `UnicodeEncodeError`s and 3 timeouts:
 
@@ -248,13 +249,55 @@ The 470 failed papers were re-triggered with in-place S3 copies, and the retry f
 
 ## 📊 Evaluation
 
-> **Status:** the numbers below come from an earlier evaluation on a 5-document corpus. Its scripts, golden set and documents are **not in this repository**, and it was measured before chunking switched to LangChain with real overlap, so it cannot be reproduced from this repo as it stands. A new evaluation over the 1,000-paper corpus is on the roadmap.
+### 1,000-paper evaluation (December 2026)
+
+50 questions over the full 195,917-chunk arXiv index, reproducible from this repo: the questions are in [`eval/golden_arxiv.json`](eval/golden_arxiv.json), the per-question results in [`eval/results_arxiv.json`](eval/results_arxiv.json), and the exact 1,000 papers in [`eval/corpus_ids.txt`](eval/corpus_ids.txt).
+
+```bash
+PYTHONPATH=. python -m eval.arxiv_eval run      # ~20 min on Groq's free tier; resumes if interrupted
+PYTHONPATH=. python -m eval.arxiv_eval report   # reprint the tables from saved results
+```
+
+*   **40 answerable questions**, one per randomly sampled paper. `openai/gpt-oss-120b` drafted each question with a reference answer and an evidence quote; the script keeps a question only if the quote is verbatim in its source chunk. 11 of 40 were too vague for a 1,000-paper corpus ("according to the passage", reference-list titles) and were reworded or replaced by hand; each is marked `edited`.
+*   **10 unanswerable questions:** 5 out-of-domain (general knowledge) and 5 near-miss: NLP-style questions about made-up models and benchmarks, checked by the script to appear nowhere in the corpus.
+*   **Retrieval is scored without an LLM:** a hit is the source chunk, or any chunk containing the evidence quote, in the top 5. The generator is `qwen/qwen3.8-27b`; the judge is `gpt-oss-120b`, a different family.
+
+| Retrieval (40 answerable, top 5) | hit@1 | hit@3 | hit@5 | MRR |
+| :--- | :---: | :---: | :---: | :---: |
+| Vector only | 0.57 | 0.75 | 0.80 | 0.66 |
+| BM25 only | 0.88 | 0.95 | 0.97 | 0.91 |
+| Hybrid (RRF) | 0.85 | 0.93 | 0.95 | 0.89 |
+| **Hybrid + cross-encoder rerank** | **0.95** | **0.97** | **1.00** | **0.96** |
+
+| End to end | Result |
+| :--- | :--- |
+| Correct abstention | **10/10** (5 out-of-domain, 5 near-miss) |
+| False refusals on answerable questions | 2/40 |
+| Judge correctness / faithfulness (38 answered) | 0.96 / 1.00 |
+
+**What it shows.**
+
+*   **The reranker is the part that earns its place.** It beats vector-only clearly (hit@5: 8 wins, 0 losses, exact sign test p = 0.008; hit@1: 16 wins, 1 loss). Its edge over BM25 alone (hit@1: 3 wins, 0 losses) and over plain RRF is not statistically significant at n = 40.
+*   **Plain fusion slightly hurts.** RRF of a strong BM25 and a weaker dense retriever ranks below BM25 alone; the cross-encoder recovers it.
+*   **Grounding holds.** Every answer the judge saw was faithful to its sources, and every unanswerable question was refused, including the five in-domain ones with invented model names.
+*   **Both false refusals had the evidence ranked first.** The loss is in generation or citation enforcement (one uncited sentence turns an answer into a refusal), not retrieval.
+
+**Limits.**
+
+*   **The question style favours keyword search.** Questions were written from a single chunk and name its specific model or dataset, which is why BM25 alone scores 0.97. Real users paraphrase more; vector search matters more then.
+*   **Single-hop only.** There are no multi-hop questions here; the earlier evaluation below found those are the weak spot.
+*   **The judge is strict on reference wording.** Of the three 0.5 scores, one answer ("GPT-6 sol") was exactly the source text where the reference was truncated, and two named the right answer plus one extra item.
+*   **Small n.** One question is 2.5 points.
+
+### Earlier evaluation (5 documents, v2.1)
+
+> These numbers come from a 5-document corpus. Its scripts, golden set and documents are **not in this repository**, and it was measured before chunking switched to LangChain with real overlap, so it cannot be reproduced from this repo.
 
 The golden set (v2.1) had **40 questions over 5 documents**: two research papers, a privacy policy, an IP-camera manual, and a 30-page excerpt of Amazon's 2025 annual report. The mix is 15 factual, 10 multi-hop, 5 numeric and 10 unanswerable (6 near-miss, where the topic is in the documents but the fact is not, and 4 out-of-domain).
 
 Every answerable question carries evidence quotes that are machine-validated against the indexed chunks, so **retrieval is scored deterministically** (hit@k, MRR). An LLM judge is used only for answer quality, and it is a different model family from the generator.
 
-### Retrieval (top 5 chunks, 30 answerable questions)
+#### Retrieval (top 5 chunks, 30 answerable questions)
 
 | System | hit@1 | hit@3 | hit@5 | MRR |
 | :--- | :---: | :---: | :---: | :---: |
@@ -265,7 +308,7 @@ Every answerable question carries evidence quotes that are machine-validated aga
 
 hit@k counts a question only if *all* its evidence passages are in the top k; MRR uses the first relevant chunk.
 
-### End to end
+#### End to end
 
 | Metric | Result |
 | :--- | :--- |
@@ -277,14 +320,14 @@ hit@k counts a question only if *all* its evidence passages are in the top k; MR
 
 By question type (hybrid + rerank, hit@5): factual 15/15, numeric 5/5, multi-hop 6/10.
 
-### What the evaluation found
+#### What it found
 
 *   **Retrieval, not generation, is the bottleneck.** When every evidence passage reached the LLM, mean correctness was 0.98 (n = 26). When it did not, 0.25 (n = 4). All four failures are multi-hop questions that need 2-3 separate passages.
 *   **The cross-encoder adds the lift; plain fusion does not.** BM25 alone is a strong baseline here. RRF of BM25 and the weaker dense retriever only ties it at hit@5 and is worse at hit@3. Reranking recovers the gap.
 *   **Failure causes seen directly in the chunks:** the recursive chunker splits some facts across chunk boundaries, and pypdf fuses math symbols (`Wq and Wv` is extracted as `towq andwv`), which keyword search cannot match.
 *   **It refuses instead of guessing.** The one false refusal had BM25 retrieving all three needed passages while the fused and reranked lists dropped one; the model answered "cannot find" rather than inventing a result.
 
-### Limits of this evaluation
+#### Limits
 
 *   **Small n.** One question is worth 3.3 points. Of the retriever comparisons, only hybrid + rerank vs vector-only (6 wins, 0 losses, exact sign test p = 0.03) is statistically solid. The edges over BM25 (3 wins, 1 loss) and RRF (2 wins, 0 losses) are not.
 *   **Noise.** Judge correctness on one question moved by 0.5 between two identical runs; treat differences of about ±0.02 as noise.
@@ -314,7 +357,7 @@ Two caveats:
 
 ## 🧠 Design Decisions
 
-*   **Hybrid retrieval.** Keyword search catches exact terms and numbers; dense search catches paraphrases. In this evaluation BM25 alone was a strong baseline, so the case for hybrid rests on the reranker, and it is reported that way above.
+*   **Hybrid retrieval.** Keyword search catches exact terms and numbers; dense search catches paraphrases. In both evaluations BM25 alone was a strong baseline, so the case for hybrid rests on the reranker, and it is reported that way above.
 *   **RRF over score blending.** BM25 and cosine scores live on unrelated scales; rank-based fusion avoids normalizing them.
 *   **Cross-encoder rerank.** It reads query and chunk together, which is more precise than comparing independent embeddings, but too slow to run over a whole corpus. It reranks about 20 candidates.
 *   **Chunking.** On the five-document corpus, fixed-size gave 659 chunks (average 466 chars), recursive 618 (439) and sentence-based 529 (618). Recursive is the default. The choice was made on chunk shape and was not ablated against retrieval metrics.
@@ -325,12 +368,11 @@ Two caveats:
 
 ## ⚠️ Known Limitations
 
-*   Multi-hop retrieval is the weak spot (6/10 at hit@5).
-*   Retrieval runs locally on embedded Qdrant, which warns above 20,000 points; at 196k chunks a query takes ~8 s, mostly because `retrieval.py` reopens the Qdrant store on every query. Caching the client, or moving to Qdrant server or Cloud, is the fix.
+*   Multi-hop retrieval is the weak spot (6/10 at hit@5 in the earlier 5-document evaluation; the arXiv evaluation has no multi-hop questions yet).
+*   Retrieval runs locally on embedded Qdrant, which warns above 20,000 points. The client is opened once per process (~7 s at 196k chunks), so only the first query is slow; past a few hundred thousand chunks, Qdrant server or Cloud is the next step.
 *   Only ingestion is serverless; querying (Streamlit, Qdrant, BM25, reranker) runs on the user's machine.
 *   The largest image-heavy PDFs take close to the Lambda's 300 s timeout in pypdf.
 *   `scripts/fetch_arxiv.py` downloads the newest cs.CL papers, so a later run fetches a different corpus.
-*   The recursive splitter now uses LangChain with real overlap, so chunks differ from the ones the v2.1 numbers above were measured on; re-run the evaluation before quoting them.
 *   Text extraction is lossy: pypdf drops some ligatures (`fine-tuned` can become `ne tuned`), splits hyphenated words and fuses math symbols.
 *   The generator is a reasoning model sampled at temperature 0.1, so answers vary slightly between runs.
 *   Single user and local use only: no authentication or multi-tenancy, and it has been exercised on hundreds of chunks, not millions.
@@ -341,11 +383,11 @@ Two caveats:
 
 `.github/workflows/ci.yml` runs on every push and pull request, with no secrets, AWS account or documents needed:
 
-*   **Unit tests:** chunk overlap, PDF text cleanup, citation enforcement and the Lambda chunk builder (`pytest tests/`).
+*   **Unit tests:** chunk overlap, PDF text cleanup, citation enforcement, the Lambda chunk builder and Qdrant client reuse across a rebuild (`pytest tests/`).
 *   **Template lint:** `cfn-lint template.yaml`.
 *   **Lambda image:** builds the arm64 image and chunks and embeds a file on a read-only disk with no network, the way Lambda runs it.
 
-Deployment is manual (`docs/AWS_DEPLOY.md`). A retrieval-quality gate (hit@5 and MRR on a fixed question set) is on the roadmap.
+Deployment is manual (`docs/AWS_DEPLOY.md`). The evaluation is not in CI: it needs the 1.6 GB corpus and a Groq key.
 
 ---
 
@@ -358,8 +400,9 @@ Deployment is manual (`docs/AWS_DEPLOY.md`). A retrieval-quality gate (hit@5 and
 - [x] Golden set v2.1 with hit@k / MRR ablation and cross-model judge
 - [x] Serverless ingestion on AWS (S3 → container Lambda), run on 1,000 documents
 - [x] CI: unit tests, SAM template lint, Lambda image build
-- [ ] New evaluation over the 1,000-paper corpus
-- [ ] Cache the Qdrant client (or use Qdrant server) to cut query latency at 196k chunks
+- [x] 50-question evaluation over the 1,000-paper corpus
+- [x] Cached Qdrant client: warm queries ~1 s at 196k chunks (was ~8 s)
+- [ ] Multi-hop questions in the arXiv evaluation
 - [ ] Retrieval-quality gate in CI (hit@5 / MRR on a fixed question set)
 - [ ] Experiments against the frozen baseline, one variable at a time: larger `top_n`, query decomposition for multi-hop questions, PyMuPDF extraction (faster than pypdf on image-heavy PDFs), a stronger dense retriever
 - [ ] Flag cold-start requests separately in observability metrics

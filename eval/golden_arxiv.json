@@ -1,0 +1,463 @@
+[
+  {
+    "id": "a00",
+    "type": "answerable",
+    "question": "Which geometry is credited for the performance gain rather than pitch extraction?",
+    "answer": "log-frequency geometry",
+    "evidence": "Thus, the gain comes from the log-frequency geometry and the bispectral invariants, not from extracting pitch.",
+    "source": "2612.25128v1.pdf",
+    "page": 8,
+    "chunk_id": "2b582daca2dbc7affffdba12cb9c1fbe"
+  },
+  {
+    "id": "a01",
+    "type": "answerable",
+    "question": "In the Chemverse benchmark, which model reaches acceptance in every eligible run?",
+    "answer": "GPT-6",
+    "evidence": "GPT-6 sol reaches acceptance in every eligible run, whereas the corresponding rates for the other models range from 28.6% to 72.7%.",
+    "source": "2612.19752v1.pdf",
+    "page": 8,
+    "chunk_id": "497caea6a8fe484e0f624918d55b544b",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a02",
+    "type": "answerable",
+    "question": "In the graph-reasoning evaluation, which names does semantic-name relabeling assign to nodes, in order of decreasing degree?",
+    "answer": "Hub, Center, Bridge, Anchor, Core, Leaf, Edge, Tip, Outlier, Tail, then Node11\u2013Node15",
+    "evidence": "Semantic-name relabeling automatically sorts all nodes by decreasing degree and assigns, in order, Hub, Center, Bridge, Anchor, Core, Leaf, Edge, Tip, Outlier, Tail, then Node11\u2013Node15.",
+    "source": "2612.28303v1.pdf",
+    "page": 3,
+    "chunk_id": "1258494b73922be0b435de5d2e54028c",
+    "edited": "LLM replacement, reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a03",
+    "type": "answerable",
+    "question": "Which model emphasizes phonetic dissimilarity by comparing an L2 sound to its closest L1 counterpart?",
+    "answer": "SLM-r",
+    "evidence": "SLM-r emphasizes phonetic dissimilarity, comparing an L2 sound to its closest counterpart in L1 rather than analyzing pairs of L2 sounds.",
+    "source": "2612.28169v1.pdf",
+    "page": 4,
+    "chunk_id": "969a6256da5a91f7391d897e83907fe2"
+  },
+  {
+    "id": "a04",
+    "type": "answerable",
+    "question": "Which backbone is described as the stronger of the two used for drift construction?",
+    "answer": "GEMINI-2.5-PRO",
+    "evidence": "we collect training trajectories in E0 using GEMINI-2.5-PRO, the stronger of the two backbones",
+    "source": "2612.11614v1.pdf",
+    "page": 6,
+    "chunk_id": "918f42a9ccd3c9ae18b974d1a2ff6220"
+  },
+  {
+    "id": "a05",
+    "type": "answerable",
+    "question": "Which character obtains an average rank of 1.0 in the general character graph ranking?",
+    "answer": "Othello",
+    "evidence": "Othello comes first on every measure (average rank 1.0).",
+    "source": "2612.16836v1.pdf",
+    "page": 6,
+    "chunk_id": "f2ddf9853923f2654fa1bce07dbe2f71"
+  },
+  {
+    "id": "a06",
+    "type": "answerable",
+    "question": "Which model checkpoint is used to test CPT2's effect on recovery after an error?",
+    "answer": "Qwen3.5-4B",
+    "evidence": "we resume two Qwen3.5-4B checkpoints from the same 300 error states",
+    "source": "2612.20062v1.pdf",
+    "page": 16,
+    "chunk_id": "c208eaa1275cd7c12f9a1bcf2f72e994"
+  },
+  {
+    "id": "a07",
+    "type": "answerable",
+    "question": "When a speech recognizer is given a contact list of up to 1000 names, by how much does the list lower WER on utterances that contain a true entity?",
+    "answer": "7.4% relative reduction",
+    "evidence": "On the 1,225 utterances (26%) that contain one, the list lowers WER by 7.4% relative.",
+    "source": "2612.27663v1.pdf",
+    "page": 19,
+    "chunk_id": "caf6b68f9e587c708a2d04ded0b20544",
+    "edited": "LLM replacement, reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a08",
+    "type": "answerable",
+    "question": "Which dataset is reported in Table\u202f4 for evaluating directionality accuracy across three input encoders?",
+    "answer": "HyperLex",
+    "evidence": "Analysis.Table 4 reports HyperLex results across three input encoders, and directionality accuracy is consistent across all three.",
+    "source": "2612.18548v1.pdf",
+    "page": 6,
+    "chunk_id": "4f1a0588aeef6fc0afef5d293daaaeb2"
+  },
+  {
+    "id": "a09",
+    "type": "answerable",
+    "question": "Which language model is used to measure dual\u2011null condition violations in the described experiment?",
+    "answer": "Qwen2.5-3B-Instruct",
+    "evidence": "We measure after every epoch how far each condition is violated (Qwen2.5-3B-Instruct,AG News, p= 0.10 , r= 8 , fivefold learning rate, b= 10 \u22123).",
+    "source": "2612.25563v1.pdf",
+    "page": 31,
+    "chunk_id": "61781476a0d5ec3804122d2f73325c48"
+  },
+  {
+    "id": "a10",
+    "type": "answerable",
+    "question": "In evaluating redaction defenses for LLM agents, what is the term for reducing a full name to its allowed form instead of letting it through or withholding it?",
+    "answer": "abstraction",
+    "evidence": "reduce it to the allowed form, which we call abstraction, or withhold it.",
+    "source": "2612.18837v1.pdf",
+    "page": 1,
+    "chunk_id": "ec23b3a298a4d309fc515ac00a806f28",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a11",
+    "type": "answerable",
+    "question": "Which system alternates steps over a knowledge graph with retrieval from the documents of the entities reached?",
+    "answer": "Think-on-Graph 2.0",
+    "evidence": "Think-on-Graph 2.0 alternates steps over a knowledge graph with retrieval from the documents of the entities reached [26].",
+    "source": "2612.21944v1.pdf",
+    "page": 3,
+    "chunk_id": "9e35aa52d0236e429502f97a7c3129b1"
+  },
+  {
+    "id": "a12",
+    "type": "answerable",
+    "question": "Between which years does the large synthesis reporting near\u2011zero overall gender differences in mathematical achievement span?",
+    "answer": "1990 to 2007",
+    "evidence": "a large synthesis of studies published between 1990 and 2007",
+    "source": "2612.25052v1.pdf",
+    "page": 17,
+    "chunk_id": "35856a9c52d36414acec26fcda0424d2"
+  },
+  {
+    "id": "a13",
+    "type": "answerable",
+    "question": "In the experiments testing robustness across post-training reasoning datasets, which reasoning corpora show a +26.6 gain?",
+    "answer": "+26.6",
+    "evidence": "and +26.6 under AceReason, Nemotron-Cascade and Superior-Reasoning [49]",
+    "source": "2612.10296v1.pdf",
+    "page": 8,
+    "chunk_id": "ed8796b0fe2b0fff1641ba8b9b9823d7",
+    "edited": "LLM replacement, reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a14",
+    "type": "answerable",
+    "question": "What are the names of the Spanish and Catalan bias benchmarks introduced for question answering?",
+    "answer": "EsBBQ and CaBBQ",
+    "evidence": "EsBBQ and CaBBQ: The Spanish and Catalan bias benchmarks for question answering",
+    "source": "2612.19516v1.pdf",
+    "page": 11,
+    "chunk_id": "c655bdbe19fa71dcace0f41dfdbc8db0"
+  },
+  {
+    "id": "a15",
+    "type": "answerable",
+    "question": "Which model's performance degrades when one of the two sum terms of Eq. (12) is removed, yet still outperforms RAM?",
+    "answer": "CurDis-RAM",
+    "evidence": "Removing one of the two sum terms of Eq. (12) degrades performance, although both ablated variants still outperform RAM",
+    "source": "2612.17114v1.pdf",
+    "page": 10,
+    "chunk_id": "a16d64cabbac34e8446cf7b2382ad308"
+  },
+  {
+    "id": "a16",
+    "type": "answerable",
+    "question": "For the sharded parallel-ingestion memory evaluated on RULER-128K, which proposition guarantees the merged memory summarizes the shards' arrivals as well as a single memory?",
+    "answer": "Proposition 6",
+    "evidence": "Proposition 6 guarantees that the merged memory is as good a summary of the shards\u2019 arrivals as a single memory is",
+    "source": "2612.23871v1.pdf",
+    "page": 6,
+    "chunk_id": "6c0438b76b36abdaf4b135b01208c925",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a17",
+    "type": "answerable",
+    "question": "Which system upcycles transformers into position\u2011free long\u2011context hybrids?",
+    "answer": "Gordian",
+    "evidence": "Gordian: Upcycling Transformers into Position-Free Long-Context Hybrids",
+    "source": "2612.18111v1.pdf",
+    "page": 15,
+    "chunk_id": "24dd0bddfad6ef20b4c7b35de6602e3d"
+  },
+  {
+    "id": "a18",
+    "type": "answerable",
+    "question": "Which baseline is based on ideas similar to TraitMark but lacks its advanced seeding, scoring, and search mechanisms?",
+    "answer": "SemField",
+    "evidence": "SemField are, at heart, based on ideas similar to TraitMark\u2019s, but lack its advanced seeding, scoring, and search mechanisms.",
+    "source": "2612.14891v1.pdf",
+    "page": 2,
+    "chunk_id": "86031d9ecac938c9d0640bebd03f0b76"
+  },
+  {
+    "id": "a19",
+    "type": "answerable",
+    "question": "In the controlled study of looping a 22-layer self-decoder block for long-horizon agentic tasks, which baseline adds the same second pass but with its own weights?",
+    "answer": "depth upcycling",
+    "evidence": "We compare them with the unlooped model and with depth upcycling, which adds the same second pass but gives it weights",
+    "source": "2612.13385v1.pdf",
+    "page": 2,
+    "chunk_id": "3317b9f0b1bff42b8876e7a53a3b1acc",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a20",
+    "type": "answerable",
+    "question": "Which voice codec is cited as an example of limited music quality over phone lines?",
+    "answer": "G.711",
+    "evidence": "voice codecs such as G.711",
+    "source": "2612.13262v1.pdf",
+    "page": 20,
+    "chunk_id": "0925fdd9e96c29b1edd59218b6577c0c"
+  },
+  {
+    "id": "a21",
+    "type": "answerable",
+    "question": "Which model can score a silhouette against its label without needing a reference?",
+    "answer": "ViLT",
+    "evidence": "ViLT scores the silhouette against the label, so it needs no reference.",
+    "source": "2612.24433v1.pdf",
+    "page": 10,
+    "chunk_id": "2c03c7a8b640484f2357b52367fbfd5d"
+  },
+  {
+    "id": "a22",
+    "type": "answerable",
+    "question": "What is the name of the grammatical tagging scheme introduced for Indian languages?",
+    "answer": "Samanvaya",
+    "evidence": "Samanvaya (which means \u201charmony\u201d or \u201ccoordination\u201d) is a grammatical tagging scheme for Indian languages",
+    "source": "2612.24850v1.pdf",
+    "page": 1,
+    "chunk_id": "7ab6bc1430692c7633e9a2d58665af60"
+  },
+  {
+    "id": "a23",
+    "type": "answerable",
+    "question": "Which model stays at a 100.0% ceiling when allocating high reasoning effort?",
+    "answer": "GPT 6.2 Sol",
+    "evidence": "Across the six re-evaluated models, GPT 6.2 Sol remains at the 100.0% ceiling",
+    "source": "2612.27214v1.pdf",
+    "page": 26,
+    "chunk_id": "92e804ad41dc55b30a5df227f39aa718"
+  },
+  {
+    "id": "a24",
+    "type": "answerable",
+    "question": "In the simulated Hinglish patient-caller evaluation, which model's speech and pass4 runs are still pending?",
+    "answer": "Claude Sonnet 4.6",
+    "evidence": "Claude Sonnet 4.6\u2019s speech and pass4 runs are pending",
+    "source": "2612.16375v1.pdf",
+    "page": 8,
+    "chunk_id": "f56fe4172bb927fd7acf9dc12d218e55",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a25",
+    "type": "answerable",
+    "question": "What does the acronym CIV stand for in the described counterfactual analysis?",
+    "answer": "counterfactual intervention value",
+    "evidence": "This defines the counterfactual intervention value (CIV)",
+    "source": "2612.10107v1.pdf",
+    "page": 1,
+    "chunk_id": "289945fdfc33190a811d7110d17b6db2"
+  },
+  {
+    "id": "a26",
+    "type": "answerable",
+    "question": "What are the oracle scores reported for the 2step BERT-CRF-GRU model?",
+    "answer": "80.46, 44.76, 46.38, 45.55",
+    "evidence": "2step BERT-CRF-GRU (oracle) 80.46 44.76 46.38 45.55",
+    "source": "2612.27722v1.pdf",
+    "page": 7,
+    "chunk_id": "ec5dca71fad92775f4713e09b3780d37"
+  },
+  {
+    "id": "a27",
+    "type": "answerable",
+    "question": "What percentage of the full reference\u2011point pool was judged medically correct by the different\u2011family judge?",
+    "answer": "94.8%",
+    "evidence": "a different-family judge finds94.8% of the full reference-point pool medically correct",
+    "source": "2612.27998v1.pdf",
+    "page": 19,
+    "chunk_id": "76fbab0b70270cedb523b775c6a258bb"
+  },
+  {
+    "id": "a28",
+    "type": "answerable",
+    "question": "What method replaces the single running mean in each bucket with a fast/slow pair of contextual delta\u2011rule state matrices?",
+    "answer": "Bucket-Delta",
+    "evidence": "Bucket-Delta, which replaces the single running mean in each bucket with a fast/slow pair of contextual delta-rule state matrices equipped with a",
+    "source": "2612.24932v1.pdf",
+    "page": 2,
+    "chunk_id": "066f2e631e95491e5a2c6a13b7cef572"
+  },
+  {
+    "id": "a29",
+    "type": "answerable",
+    "question": "Which routing policy combines local branching with linear\u2011chain reallocation across requests?",
+    "answer": "Global Forest",
+    "evidence": "Global Forest combines both.",
+    "source": "2612.10513v1.pdf",
+    "page": 6,
+    "chunk_id": "9ba5d150c9402324eaacc6e83c3ee71a"
+  },
+  {
+    "id": "a30",
+    "type": "answerable",
+    "question": "How many target-response instances were selected from the 925-recording test split for the spoken-dialogue Dialogue Quality and Context Consistency evaluation?",
+    "answer": "539",
+    "evidence": "539 target-response instances from 320 unique source recordings selected from the 925 recordings in the test split.",
+    "source": "2612.23558v1.pdf",
+    "page": 16,
+    "chunk_id": "aaa05e0e33e4f87680d041b011acfae8",
+    "edited": "reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a31",
+    "type": "answerable",
+    "question": "What percentage of token selections matched between the 64-row verifier and Hugging Face\u2019s BF16 SDPA implementation under greedy decoding on Qwen3-8B?",
+    "answer": "99.53%",
+    "evidence": "The two implementations selected the same next token at 6,784 of 6,816 positions (99.53%) under greedy decoding",
+    "source": "2612.18073v1.pdf",
+    "page": 16,
+    "chunk_id": "217d7ca993c8a9240235ea8efa94d01b"
+  },
+  {
+    "id": "a32",
+    "type": "answerable",
+    "question": "What is the name of the framework that uses robot action logs for motion captioning?",
+    "answer": "ActionCap",
+    "evidence": "ActionCap: Robot Action Logs as Free Supervision for Motion Captioning",
+    "source": "2612.10647v1.pdf",
+    "page": 1,
+    "chunk_id": "0cfe6259daa8819fccdce16a5ba2b25e"
+  },
+  {
+    "id": "a33",
+    "type": "answerable",
+    "question": "In the textGrain watermarking algorithm for alternating updates of block coupling and regularization, what is the initial value of lambda_min?",
+    "answer": "\u03bb_min = 10\u207b\u00b2",
+    "evidence": "\u03bb min = 10\u22122,\u03bb max = 102",
+    "source": "2612.12290v1.pdf",
+    "page": 29,
+    "chunk_id": "c292cf71891d6a24e928788ce2e96ae3",
+    "edited": "LLM replacement, reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a34",
+    "type": "answerable",
+    "question": "What model is described as opening no band at all and having zero blocks above 3\u00d7 at every revision?",
+    "answer": "OLMo-2",
+    "evidence": "OLMo-2 opens no band at all\u2014zero blocks above3\u00d7at every revision, at both scales, out to4T tokens.",
+    "source": "2612.14305v1.pdf",
+    "page": 4,
+    "chunk_id": "4b82099b3371ca0562f067c8cfadfe02"
+  },
+  {
+    "id": "a35",
+    "type": "answerable",
+    "question": "In the date-shift study, how many of Claude Opus 5.5's 900 first-run 20-day answers were explicit choices?",
+    "answer": "896 of the 900",
+    "evidence": "For Claude Opus 5.5, 896 of the 900 first-run 20-day answers under M, DM and SM are explicit choices",
+    "source": "2612.28838v1.pdf",
+    "page": 58,
+    "chunk_id": "411d677ee7fdb1baf334d885f9c11221",
+    "edited": "LLM replacement, reworded by hand for specificity; evidence unchanged"
+  },
+  {
+    "id": "a36",
+    "type": "answerable",
+    "question": "Which model uses CTC compression to shorten input before feeding it to a decoder-only language model?",
+    "answer": "Speech-LLaMA",
+    "evidence": "Speech-LLaMA [20] uses CTC compression to shorten the input to a decoder-only language model",
+    "source": "2612.12745v1.pdf",
+    "page": 3,
+    "chunk_id": "3ade8445d0e770210a90c465debc0081"
+  },
+  {
+    "id": "a37",
+    "type": "answerable",
+    "question": "How many problems are contained in the RevGym-Train dataset used for the main Ministral comparison?",
+    "answer": "960 problems",
+    "evidence": "each model trains for one epoch over the 960 problems in RevGym-Train, corresponding to 120 steps with eight problems per step",
+    "source": "2612.17973v1.pdf",
+    "page": 20,
+    "chunk_id": "0db7c98bad012bc53ea1ccda346e7e51"
+  },
+  {
+    "id": "a38",
+    "type": "answerable",
+    "question": "What is the name of the decoding approach that uses lexicon-constrained beam search without a language model as described by Zhao et al., 2025?",
+    "answer": "MMS zero-shot decoding",
+    "evidence": "MMS Zero-shot Decoding: the uroman output converted with the decoding of MMS zero-shot (Zhao et al., 2025), i.e., lexicon-constrained beam search without a language model",
+    "source": "2612.13565v2.pdf",
+    "page": 13,
+    "chunk_id": "1a45f8f96d299c8f5a62083da1772a0b"
+  },
+  {
+    "id": "a39",
+    "type": "answerable",
+    "question": "Which survey is used to collect bipolar adjective ratings for characters?",
+    "answer": "Open-Source Psychometrics character survey",
+    "evidence": "The Open-Source Psychometrics character survey [41] asks visitors to rate characters on bipolar adjective items",
+    "source": "2612.27167v1.pdf",
+    "page": 22,
+    "chunk_id": "289b887a9929de6519f84b4358ce683f"
+  },
+  {
+    "id": "o0",
+    "type": "out_of_domain",
+    "question": "What is the boiling point of tungsten in degrees Celsius?"
+  },
+  {
+    "id": "o1",
+    "type": "out_of_domain",
+    "question": "Who won the 2018 FIFA World Cup final?"
+  },
+  {
+    "id": "o2",
+    "type": "out_of_domain",
+    "question": "How many moons does Neptune have?"
+  },
+  {
+    "id": "o3",
+    "type": "out_of_domain",
+    "question": "Who painted the ceiling of the Sistine Chapel?"
+  },
+  {
+    "id": "o4",
+    "type": "out_of_domain",
+    "question": "What is the capital of Burkina Faso?"
+  },
+  {
+    "id": "n0",
+    "type": "near_miss",
+    "question": "What learning rate was used to fine-tune ZephyrQuill-9B?"
+  },
+  {
+    "id": "n1",
+    "type": "near_miss",
+    "question": "How many languages does the LexiCrane benchmark cover?"
+  },
+  {
+    "id": "n2",
+    "type": "near_miss",
+    "question": "What context length does the Marbleformer architecture support?"
+  },
+  {
+    "id": "n3",
+    "type": "near_miss",
+    "question": "Which tokenizer does TokenTundra-7B use?"
+  },
+  {
+    "id": "n4",
+    "type": "near_miss",
+    "question": "What accuracy did PolyHarbor reach on GSM8K?"
+  }
+]

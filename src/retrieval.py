@@ -151,7 +151,7 @@ def retrieval_ablation(query: str, top_k: int = 5) -> None:
             score_key = "ce_score" if "ce_score" in r else "rrf_score" if "rrf_score" in r else "score"
             console.print(
                 f" {i}. [{r['source']} p{r['page']}] "
-                f"score = {r['score_key']:.4f}\n"
+                f"score = {r[score_key]:.4f}\n"
                 f"     {r['text'][:120].strip()}..."
             )
             console.print()
