@@ -1,5 +1,10 @@
-# Environment
+# Secrets — keep the template, ignore every real env file
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
 .venv/
 venv/
 __pycache__/
@@ -8,21 +13,22 @@ __pycache__/
 *.pyd
 .Python
 
-# Data — don't commit PDFs or generated chunks
+# Data — PDFs, arXiv corpus, chunks, Qdrant store, traces.db
 data/
-
-# Vector store (persisted locally)
 
 # Model cache (fastembed downloads here)
 .fastembed_cache/
 models/
+
+# AWS SAM — build output and per-account deploy settings (stack, region, ECR repo)
+.aws-sam/
+samconfig.toml
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-.env
 
 # OS
 .DS_Store
@@ -42,9 +48,10 @@ dist/
 build/
 *.egg-info/
 
-# generated eval outputs
+# Generated eval outputs
 tests/eval_v2_records.json
 tests/last_eval_v2.json
 tests/last_retrieval_gate.json
 
+# Personal notes
 todo.txt
