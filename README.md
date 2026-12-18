@@ -221,9 +221,15 @@ ASKMYDOCS_BUCKET=<bucket> PYTHONPATH=. python -m src.s3_sync   # pull chunks + e
 
 Full step-by-step guide, including installs, credentials, a 1,000-document corpus and teardown: [docs/AWS_DEPLOY.md](docs/AWS_DEPLOY.md).
 
+<p align="center">
+  <img src="screenshots/s3-event-notification-trigger.png" alt="S3 event notification: all object-create events under raw/ invoke the ingestion Lambda" width="900">
+  <br>
+  <em>The trigger: every object created under <code>raw/</code> in the bucket invokes the ingestion Lambda.</em>
+</p>
+
 ### Scale run: 1,000 documents (December 2026)
 
-1,000 recent arXiv cs.CL papers (1.6 GB of PDFs, fetched with `scripts/fetch_arxiv.py`) were uploaded to S3 and ingested by the Lambda, then pulled to a laptop and indexed. The stack was then torn down. Evidence is in [`screenshots/`](screenshots/) (account number blurred).
+1,000 recent arXiv cs.CL papers (1.6 GB of PDFs, fetched with `scripts/fetch_arxiv.py`) were uploaded to S3 and ingested by the Lambda, then pulled to a laptop and indexed. The stack was then torn down. The console screenshots below are from that run (account number and bucket name blurred).
 
 | Measured | Result |
 | :--- | :--- |
@@ -235,13 +241,37 @@ Full step-by-step guide, including installs, credentials, a 1,000-document corpu
 | Local sync + indexing | 11.5 min, 2.5 GB peak RAM; Qdrant 896 MB, BM25 302 MB |
 | Query latency on 196k chunks | ~12 s for the first query in a process (model and index load), then 0.7–1.3 s including Groq (retrieval ~0.5 s) |
 
+<p align="center">
+  <img src="screenshots/s3-processed-1000-objects.png" alt="S3 processed/ folder: 1,000 objects, 1.7 GB" width="900">
+  <br>
+  <em>The result: <code>processed/</code> holds 1,000 objects (1.7 GB of chunks and embeddings), one per paper.</em>
+</p>
+
 **What broke and how it was fixed.** The first pass processed 530 of 1,000 papers. Lambda logs showed 462 out-of-memory kills, 6 `UnicodeEncodeError`s and 3 timeouts:
 
-*   **Out of memory:** fastembed's default batch of 256 chunks needs more than 2 GB for attention on long inputs, so most papers with over ~100 chunks failed, small PDFs included. A batch of 32 (`src/indexing.py`) holds even the largest 44 MB paper under 0.8 GB.
+*   **Out of memory:** fastembed's default batch of 256 chunks needs more than 2 GB for attention on long inputs, so most papers with over ~100 chunks failed, small PDFs included. With a batch of 32 (`src/indexing.py`), the largest 44 MB paper peaked at about 0.8 GB in a local 2 GB container test; the Lambda logs below show 1.2–1.6 GB used, inside the 2 GB limit.
 *   **Encoding:** pypdf emits split surrogate pairs for math symbols; they are now joined or replaced (`src/ingestion.py`, with a regression test).
 *   **Slow PDFs:** image-heavy papers spend minutes in pypdf, so the timeout went from 180 s to 300 s.
 
+<p align="center">
+  <img src="screenshots/cloudwatch-lambda-report-logs.png" alt="CloudWatch REPORT log lines: 31-35 s per paper, 1.2-1.6 GB of 2 GB memory used" width="900">
+  <br>
+  <em>CloudWatch <code>REPORT</code> lines from the re-run: 31–35 s per paper, with 1.2–1.6 GB of the 2 GB memory used. That memory headroom comes from the embedding batch of 32.</em>
+</p>
+
 The 470 failed papers were re-triggered with in-place S3 copies, and the retry finished with **0 errors**.
+
+<p align="center">
+  <img src="screenshots/lambda-monitor-invocations-duration.png" alt="Lambda monitoring: invocations, duration, errors, throttles and concurrency across both runs" width="900">
+  <br>
+  <em>Both runs on the Lambda dashboard. The first (15:25–16:05) shows errors peaking at 25; the re-run (16:25–17:15) shows none. Concurrency stays at the account limit of 10, so the rest of the queue was throttled (peaking at 437) and waited its turn. Average duration is 35.5 s and the maximum is 298 s, just under the 300 s timeout.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/lambda-async-events.png" alt="Lambda async events: 1,472 received, 471 dropped" width="900">
+  <br>
+  <em>Async events: 1,472 received (1,000 uploads, the 470 re-triggers and the smoke tests). The 471 dropped are the first run's failures, discarded rather than retried because the function allows 0 retries. Events waited up to 44 minutes in the queue behind the concurrency limit.</em>
+</p>
 
 **Cost guard.** The function never retries automatically, and the timeout is sized so that even if every document hung, Lambda would stay inside its always-free allowance.
 
